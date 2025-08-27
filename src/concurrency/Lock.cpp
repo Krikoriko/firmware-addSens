@@ -9,23 +9,17 @@ namespace concurrency
 Lock::Lock() : handle(xSemaphoreCreateBinary())
 {
     assert(handle);
-    if (xSemaphoreGive(handle) == false) {
-        abort();
-    }
+    assert(xSemaphoreGive(handle));
 }
 
 void Lock::lock()
 {
-    if (xSemaphoreTake(handle, portMAX_DELAY) == false) {
-        abort();
-    }
+    assert(xSemaphoreTake(handle, portMAX_DELAY));
 }
 
 void Lock::unlock()
 {
-    if (xSemaphoreGive(handle) == false) {
-        abort();
-    }
+    assert(xSemaphoreGive(handle));
 }
 #else
 Lock::Lock() {}

@@ -61,7 +61,6 @@ class ScanI2C
         FT6336U,
         STK8BAXX,
         ICM20948,
-        SCD4X,
         MAX30102,
         TPS65233,
         MPR121KB,
@@ -71,16 +70,8 @@ class ScanI2C
         DFROBOT_RAIN,
         DPS310,
         LTR390UV,
-        RAK12035,
         TCA8418KB,
         PCT2075,
-        CST328,
-        BQ25896,
-        BQ27220,
-        LTR553ALS,
-        BHI260AP,
-        BMM150,
-        DRV2605
     } DeviceType;
 
     // typedef uint8_t DeviceAddress;
@@ -132,8 +123,6 @@ class ScanI2C
     FoundDevice firstKeyboard() const;
 
     FoundDevice firstAccelerometer() const;
-
-    FoundDevice firstAQI() const;
 
     FoundDevice firstRGBLED() const;
 

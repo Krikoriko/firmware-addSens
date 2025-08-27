@@ -146,31 +146,31 @@ void ExpressLRSFiveWay::determineAction(KeyType key, PressLength length)
 {
     switch (key) {
     case LEFT:
-        if (inCannedMessageMenu())        // If in canned message menu
-            sendKey(INPUT_BROKER_CANCEL); // exit the menu (press imaginary cancel key)
+        if (inCannedMessageMenu()) // If in canned message menu
+            sendKey(CANCEL);       // exit the menu (press imaginary cancel key)
         else
-            sendKey(INPUT_BROKER_LEFT);
+            sendKey(LEFT);
         break;
 
     case RIGHT:
-        if (inCannedMessageMenu())        // If in canned message menu:
-            sendKey(INPUT_BROKER_CANCEL); // exit the menu (press imaginary cancel key)
+        if (inCannedMessageMenu()) // If in canned message menu:
+            sendKey(CANCEL);       // exit the menu (press imaginary cancel key)
         else
-            sendKey(INPUT_BROKER_RIGHT);
+            sendKey(RIGHT);
         break;
 
     case UP:
         if (length == LONG)
             toggleGPS();
         else
-            sendKey(INPUT_BROKER_UP);
+            sendKey(UP);
         break;
 
     case DOWN:
         if (length == LONG)
             sendAdhocPing();
         else
-            sendKey(INPUT_BROKER_DOWN);
+            sendKey(DOWN);
         break;
 
     case OK:
@@ -186,7 +186,7 @@ void ExpressLRSFiveWay::determineAction(KeyType key, PressLength length)
 }
 
 // Feed input to the canned messages module
-void ExpressLRSFiveWay::sendKey(input_broker_event key)
+void ExpressLRSFiveWay::sendKey(KeyType key)
 {
     InputEvent e;
     e.source = inputSourceName;
@@ -199,7 +199,7 @@ void ExpressLRSFiveWay::sendKey(input_broker_event key)
 void ExpressLRSFiveWay::toggleGPS()
 {
 #if HAS_GPS && !MESHTASTIC_EXCLUDE_GPS
-    if (gps != nullptr) {
+    if (!config.device.disable_triple_click && (gps != nullptr)) {
         gps->toggleGpsMode();
         screen->startAlert("GPS Toggled");
         alerting = true;
@@ -233,12 +233,25 @@ void ExpressLRSFiveWay::sendAdhocPing()
 // Contained as one method for easier remapping of buttons by user
 void ExpressLRSFiveWay::shutdown()
 {
-    sendKey(INPUT_BROKER_SHUTDOWN);
+    LOG_INFO("Shutdown from long press");
+    powerFSM.trigger(EVENT_PRESS);
+    screen->startAlert("Shutting down...");
+    // Don't set alerting = true. We don't want to auto-dismiss this alert.
+
+    playShutdownMelody(); // In case user adds a buzzer
+
+    shutdownAtMsec = millis() + 3000;
 }
 
+// Emulate user button, or canned message SELECT
+// This is necessary as canned message module doesn't translate SELECT to user button presses if the module is disabled
+// Contained as one method for easier remapping of buttons by user
 void ExpressLRSFiveWay::click()
 {
-    sendKey(INPUT_BROKER_SELECT);
+    if (!moduleConfig.canned_message.enabled)
+        powerFSM.trigger(EVENT_PRESS);
+    else
+        sendKey(OK);
 }
 
 ExpressLRSFiveWay *expressLRSFiveWayInput = nullptr;

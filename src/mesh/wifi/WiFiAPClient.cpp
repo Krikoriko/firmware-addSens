@@ -46,10 +46,6 @@ uint8_t wifiDisconnectReason = 0;
 // Stores our hostname
 char ourHost[16];
 
-// To replace blocking wifi connect delay with a non-blocking sleep
-static unsigned long wifiReconnectStartMillis = 0;
-static bool wifiReconnectPending = false;
-
 bool APStartupComplete = 0;
 
 unsigned long lastrun_ntp = 0;
@@ -87,18 +83,16 @@ static void onNetworkConnected()
 
         // start mdns
         if (!MDNS.begin("Meshtastic")) {
-            LOG_ERROR("Error setting up mDNS responder!");
+            LOG_ERROR("Error setting up MDNS responder!");
         } else {
             LOG_INFO("mDNS Host: Meshtastic.local");
             MDNS.addService("meshtastic", "tcp", SERVER_API_DEFAULT_PORT);
-// ESPmDNS (ESP32) and SimpleMDNS (RP2040) have slightly different APIs for adding TXT records
 #ifdef ARCH_ESP32
-            MDNS.addServiceTxt("meshtastic", "tcp", "shortname", String(owner.short_name));
-            MDNS.addServiceTxt("meshtastic", "tcp", "id", String(owner.id));
+            MDNS.addService("http", "tcp", 80);
+            MDNS.addService("https", "tcp", 443);
             // ESP32 prints obtained IP address in WiFiEvent
 #elif defined(ARCH_RP2040)
-            MDNS.addServiceTxt("meshtastic", "shortname", owner.short_name);
-            MDNS.addServiceTxt("meshtastic", "id", owner.id);
+            // ARCH_RP2040 does not support HTTPS
             LOG_INFO("Obtained IP address: %s", WiFi.localIP().toString().c_str());
 #endif
         }
@@ -130,14 +124,10 @@ static void onNetworkConnected()
         }
 
 #if defined(ARCH_ESP32) && !MESHTASTIC_EXCLUDE_WEBSERVER
-        if (config.display.displaymode != meshtastic_Config_DisplayConfig_DisplayMode_COLOR) {
-            initWebServer();
-        }
+        initWebServer();
 #endif
 #if !MESHTASTIC_EXCLUDE_SOCKETAPI
-        if (config.display.displaymode != meshtastic_Config_DisplayConfig_DisplayMode_COLOR) {
-            initApiServer();
-        }
+        initApiServer();
 #endif
         APStartupComplete = true;
     }
@@ -170,30 +160,17 @@ static int32_t reconnectWiFi()
 #endif
         LOG_INFO("Reconnecting to WiFi access point %s", wifiName);
 
-        // Start the non-blocking wait for 5 seconds
-        wifiReconnectStartMillis = millis();
-        wifiReconnectPending = true;
-        // Do not attempt to connect yet, wait for the next invocation
-        return 5000; // Schedule next check soon
-    }
+        delay(5000);
 
-    // Check if we are ready to proceed with the WiFi connection after the 5s wait
-    if (wifiReconnectPending) {
-        if (millis() - wifiReconnectStartMillis >= 5000) {
-            if (!WiFi.isConnected()) {
+        if (!WiFi.isConnected()) {
 #ifdef CONFIG_IDF_TARGET_ESP32C3
-                WiFi.mode(WIFI_MODE_NULL);
-                WiFi.useStaticBuffers(true);
-                WiFi.mode(WIFI_STA);
+            WiFi.mode(WIFI_MODE_NULL);
+            WiFi.useStaticBuffers(true);
+            WiFi.mode(WIFI_STA);
 #endif
-                WiFi.begin(wifiName, wifiPsw);
-            }
-            isReconnecting = false;
-            wifiReconnectPending = false;
-        } else {
-            // Still waiting for 5s to elapse
-            return 100; // Check again soon
+            WiFi.begin(wifiName, wifiPsw);
         }
+        isReconnecting = false;
     }
 
 #ifndef DISABLE_NTP
@@ -216,6 +193,8 @@ static int32_t reconnectWiFi()
 
     if (config.network.wifi_enabled && !WiFi.isConnected()) {
 #ifdef ARCH_RP2040 // (ESP32 handles this in WiFiEvent)
+        /* If APStartupComplete, but we're not connected, try again.
+           Shouldn't try again before APStartupComplete. */
         needReconnect = APStartupComplete;
 #endif
         return 1000; // check once per second
@@ -234,11 +213,6 @@ bool isWifiAvailable()
         return true;
 #ifdef USE_WS5500
     } else if (config.network.eth_enabled) {
-        return true;
-#endif
-#ifndef ARCH_PORTDUINO
-    } else if (WiFi.status() == WL_CONNECTED) {
-        // it's likely we have wifi now, but user intends to turn it off in config!
         return true;
 #endif
     } else {
@@ -512,4 +486,4 @@ uint8_t getWifiDisconnectReason()
 {
     return wifiDisconnectReason;
 }
-#endif // HAS_WIFI
+#endif

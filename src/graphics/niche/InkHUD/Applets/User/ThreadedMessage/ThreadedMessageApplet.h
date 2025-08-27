@@ -30,7 +30,7 @@ namespace NicheGraphics::InkHUD
 
 class Applet;
 
-class ThreadedMessageApplet : public Applet, public SinglePortModule
+class ThreadedMessageApplet : public Applet
 {
   public:
     explicit ThreadedMessageApplet(uint8_t channelIndex);
@@ -41,11 +41,16 @@ class ThreadedMessageApplet : public Applet, public SinglePortModule
     void onActivate() override;
     void onDeactivate() override;
     void onShutdown() override;
-    ProcessMessage handleReceived(const meshtastic_MeshPacket &mp) override;
+    int onReceiveTextMessage(const meshtastic_MeshPacket *p);
 
     bool approveNotification(Notification &n) override; // Which notifications to suppress
 
   protected:
+    // Used to register our text message callback
+    CallbackObserver<ThreadedMessageApplet, const meshtastic_MeshPacket *> textMessageObserver =
+        CallbackObserver<ThreadedMessageApplet, const meshtastic_MeshPacket *>(this,
+                                                                               &ThreadedMessageApplet::onReceiveTextMessage);
+
     void saveMessagesToFlash();
     void loadMessagesFromFlash();
 

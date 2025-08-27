@@ -101,25 +101,15 @@ void InkHUD::AllMessageApplet::onRender()
     // Extra gap below the header
     int16_t textTop = headerDivY + padDivH;
 
-    // Attempt to print with fontLarge
-    uint32_t textHeight;
+    // Determine size if printed large
     setFont(fontLarge);
-    textHeight = getWrappedTextHeight(0, width(), text);
-    if (textHeight <= (uint32_t)height()) {
-        printWrapped(0, textTop, width(), text);
-        return;
-    }
+    uint32_t textHeight = getWrappedTextHeight(0, width(), text);
 
-    // Fallback (too large): attempt to print with fontMedium
-    setFont(fontMedium);
-    textHeight = getWrappedTextHeight(0, width(), text);
-    if (textHeight <= (uint32_t)height()) {
-        printWrapped(0, textTop, width(), text);
-        return;
-    }
+    // If too large, swap to small font
+    if (textHeight + textTop > (uint32_t)height()) // (compare signed and unsigned)
+        setFont(fontSmall);
 
-    // Fallback (too large): print with fontSmall
-    setFont(fontSmall);
+    // Print text
     printWrapped(0, textTop, width(), text);
 }
 

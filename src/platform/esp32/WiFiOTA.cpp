@@ -80,13 +80,13 @@ bool trySwitchToOTA()
     return true;
 }
 
-const char *getVersion()
+String getVersion()
 {
     const esp_partition_t *part = getAppPartition();
-    static esp_app_desc_t app_desc;
+    esp_app_desc_t app_desc;
     if (!getAppDesc(part, &app_desc))
-        return "";
-    return app_desc.version;
+        return String();
+    return String(app_desc.version);
 }
 
 } // namespace WiFiOTA

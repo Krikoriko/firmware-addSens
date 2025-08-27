@@ -112,8 +112,9 @@ bool NAU7802Sensor::saveCalibrationData()
     } else {
         okay = true;
     }
-    // Note: SafeFile::close() already acquires the lock and releases it internally
+    spiLock->lock();
     okay &= file.close();
+    spiLock->unlock();
 
     return okay;
 }

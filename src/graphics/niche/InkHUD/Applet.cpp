@@ -8,9 +8,8 @@
 
 using namespace NicheGraphics;
 
-InkHUD::AppletFont InkHUD::Applet::fontLarge; // General purpose fonts. Set in nicheGraphics.h
-InkHUD::AppletFont InkHUD::Applet::fontMedium;
-InkHUD::AppletFont InkHUD::Applet::fontSmall;
+InkHUD::AppletFont InkHUD::Applet::fontLarge;      // General purpose font. Set by setDefaultFonts
+InkHUD::AppletFont InkHUD::Applet::fontSmall;      // General purpose font. Set by setDefaultFonts
 constexpr float InkHUD::Applet::LOGO_ASPECT_RATIO; // Ratio of the Meshtastic logo
 
 InkHUD::Applet::Applet() : GFX(0, 0)
@@ -354,9 +353,10 @@ std::string InkHUD::Applet::parseShortName(meshtastic_NodeInfoLite *node)
 // Determine if all characters of a string are printable using the current font
 bool InkHUD::Applet::isPrintable(std::string text)
 {
-    // Scan for SUB (0x1A), which is the value assigned by AppletFont::applyEncoding if a unicode character is not handled
+    // Scan for DEL (0x7F), which is the value assigned by AppletFont::applyEncoding if a unicode character is not handled
+    // Todo: move this to from DEL to SUB, once the fonts have been changed for this
     for (char &c : text) {
-        if (c == '\x1A')
+        if (c == '\x7F')
             return false;
     }
 

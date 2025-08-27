@@ -12,7 +12,7 @@ bool isUpdated();
 void recoverConfig(meshtastic_Config_NetworkConfig *network);
 void saveConfig(meshtastic_Config_NetworkConfig *network);
 bool trySwitchToOTA();
-const char *getVersion();
+String getVersion();
 } // namespace WiFiOTA
 
 #endif // WIFIOTA_H

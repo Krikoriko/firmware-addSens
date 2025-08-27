@@ -73,35 +73,35 @@ int32_t KbMatrixBase::runOnce()
                 LOG_DEBUG("Key 0x%x pressed", key);
                 // reset shift now that we have a keypress
                 InputEvent e;
-                e.inputEvent = INPUT_BROKER_NONE;
+                e.inputEvent = meshtastic_ModuleConfig_CannedMessageConfig_InputEventChar_NONE;
                 e.source = this->_originName;
                 switch (key) {
                 case 0x1b: // ESC
-                    e.inputEvent = INPUT_BROKER_CANCEL;
+                    e.inputEvent = meshtastic_ModuleConfig_CannedMessageConfig_InputEventChar_CANCEL;
                     break;
                 case 0x08: // Back
-                    e.inputEvent = INPUT_BROKER_BACK;
-                    e.kbchar = 0;
+                    e.inputEvent = meshtastic_ModuleConfig_CannedMessageConfig_InputEventChar_BACK;
+                    e.kbchar = key;
                     break;
                 case 0xb5: // Up
-                    e.inputEvent = INPUT_BROKER_UP;
+                    e.inputEvent = meshtastic_ModuleConfig_CannedMessageConfig_InputEventChar_UP;
                     break;
                 case 0xb6: // Down
-                    e.inputEvent = INPUT_BROKER_DOWN;
+                    e.inputEvent = meshtastic_ModuleConfig_CannedMessageConfig_InputEventChar_DOWN;
                     break;
                 case 0xb4: // Left
-                    e.inputEvent = INPUT_BROKER_LEFT;
-                    e.kbchar = 0;
+                    e.inputEvent = meshtastic_ModuleConfig_CannedMessageConfig_InputEventChar_LEFT;
+                    e.kbchar = key;
                     break;
                 case 0xb7: // Right
-                    e.inputEvent = INPUT_BROKER_RIGHT;
-                    e.kbchar = 0;
+                    e.inputEvent = meshtastic_ModuleConfig_CannedMessageConfig_InputEventChar_RIGHT;
+                    e.kbchar = key;
                     break;
                 case 0x0d: // Enter
-                    e.inputEvent = INPUT_BROKER_SELECT;
+                    e.inputEvent = meshtastic_ModuleConfig_CannedMessageConfig_InputEventChar_SELECT;
                     break;
                 case 0x00: // nopress
-                    e.inputEvent = INPUT_BROKER_NONE;
+                    e.inputEvent = meshtastic_ModuleConfig_CannedMessageConfig_InputEventChar_NONE;
                     break;
                 case 0x1a: // Shift
                     shift++;
@@ -110,11 +110,11 @@ int32_t KbMatrixBase::runOnce()
                     }
                     break;
                 default: // all other keys
-                    e.inputEvent = INPUT_BROKER_ANYKEY;
+                    e.inputEvent = ANYKEY;
                     e.kbchar = key;
                     break;
                 }
-                if (e.inputEvent != INPUT_BROKER_NONE) {
+                if (e.inputEvent != meshtastic_ModuleConfig_CannedMessageConfig_InputEventChar_NONE) {
                     this->notifyObservers(&e);
                 }
             }

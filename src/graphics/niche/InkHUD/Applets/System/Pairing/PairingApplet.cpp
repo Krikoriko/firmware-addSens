@@ -12,13 +12,13 @@ InkHUD::PairingApplet::PairingApplet()
 void InkHUD::PairingApplet::onRender()
 {
     // Header
-    setFont(fontMedium);
+    setFont(fontLarge);
     printAt(X(0.5), Y(0.25), "Bluetooth", CENTER, BOTTOM);
     setFont(fontSmall);
     printAt(X(0.5), Y(0.25), "Enter this code", CENTER, TOP);
 
     // Passkey
-    setFont(fontMedium);
+    setFont(fontLarge);
     printThick(X(0.5), Y(0.5), passkey.substr(0, 3) + " " + passkey.substr(3), 3, 2);
 
     // Device's bluetooth name, if it will fit

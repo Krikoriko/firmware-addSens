@@ -85,11 +85,8 @@ meshtastic_MeshPacket *MeshModule::allocErrorResponse(meshtastic_Routing_Error e
     return r;
 }
 
-void MeshModule::callModules(meshtastic_MeshPacket &mp, RxSource src, const char *specificModule)
+void MeshModule::callModules(meshtastic_MeshPacket &mp, RxSource src)
 {
-    if (specificModule) {
-        LOG_DEBUG("Calling specific module: %s", specificModule);
-    }
     // LOG_DEBUG("In call modules");
     bool moduleFound = false;
 
@@ -106,11 +103,6 @@ void MeshModule::callModules(meshtastic_MeshPacket &mp, RxSource src, const char
 
     for (auto i = modules->begin(); i != modules->end(); ++i) {
         auto &pi = **i;
-
-        // If specificModule is provided, only call that specific module
-        if (specificModule && (!pi.name || strcmp(pi.name, specificModule) != 0)) {
-            continue;
-        }
 
         pi.currentRequest = &mp;
 
@@ -252,13 +244,10 @@ void setReplyTo(meshtastic_MeshPacket *p, const meshtastic_MeshPacket &to)
     p->decoded.request_id = to.id;
 }
 
-std::vector<MeshModule *> MeshModule::GetMeshModulesWithUIFrames(int startIndex)
+std::vector<MeshModule *> MeshModule::GetMeshModulesWithUIFrames()
 {
+
     std::vector<MeshModule *> modulesWithUIFrames;
-
-    // Fill with nullptr up to startIndex
-    modulesWithUIFrames.resize(startIndex, nullptr);
-
     if (modules) {
         for (auto i = modules->begin(); i != modules->end(); ++i) {
             auto &pi = **i;
